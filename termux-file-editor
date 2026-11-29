@@ -591,11 +591,11 @@ action.dir() {
 			;;
 
 		"Zip to \"$prevDST\"")
-			local aName="$1"
-			if [[ "$aName" == "." ]]; then
-				aName="$(basename "$WDIR")"
+			local zName="$1.zip"
+			if [[ "$1" == "." ]]; then
+				zName="$(basename "$WDIR").zip"
 			fi
-			7zz a -snl "$DST/$aName.zip" "$1"
+			7zz a -snl "$DST/$zName" "$1"
 			echo
 			read -rsn1 -p "Press any key to continue..." key
 			;;
@@ -684,6 +684,11 @@ action.file() {
 			actions+=( "to JSON" )
 			;;
 	esac
+
+	actions+=( "Zip" )
+	if [[ ! -z "$DST" ]]; then
+		actions+=( "Zip to \"$prevDST\"" )
+	fi
 
 	actions+=( "Detail" )
 
@@ -880,6 +885,31 @@ action.file() {
 				printf "\n]\n\n" >> "$fName"
 			fi
 			unset IFS
+			;;
+
+		"Zip")
+			local zDst
+			local zName="$1.zip"
+			echo "Create archive \"$zName\"?"
+			read -rn1 -p "(p)ath|(c)ancel: (ok) " key
+			if [[ -z "$key" ]]; then
+				7zz a -snl "$zName" "$1"
+			elif [[ "$key" == "p" || "$key" == "P" ]]; then
+				echo
+				read -rep "Archive path/name: " zDst
+				eval zDst="$zDst"
+				7zz a -snl "$zDst" "$1"
+			else return
+			fi
+			echo
+			read -rsn1 -p "Press any key to continue..." key
+			;;
+
+		"Zip to \"$prevDST\"")
+			local zName="$1.zip"
+			7zz a -snl "$DST/$zName" "$1"
+			echo
+			read -rsn1 -p "Press any key to continue..." key
 			;;
 
 		"Detail")
