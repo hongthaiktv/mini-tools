@@ -2692,6 +2692,9 @@ tmenu.megaExplorer() {
 			mega-cd "/"
 			MEGAWDIR="/"
 		fi
+		if [[ -z "$storageInfo" ]]; then
+			getMegaUsedStorage
+		fi
 	else
 		getMegaUsedStorage
 	fi
