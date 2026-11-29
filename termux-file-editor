@@ -462,7 +462,7 @@ action.dir() {
 		"Git")
 			local cMsg=""
 			cd "$1"
-			read -rn1 -p "(p)ull|(P)ush|(c)heckout? (push) " key
+			read -rn1 -p "(p)ull|(P)ush|(c)heckout|(l)og? (push) " key
 			echo
 
 			if [[ -z "$key" || "$key" == "P" ]]; then
@@ -488,6 +488,8 @@ action.dir() {
 					echo
 					read -rsn1 -p "Press any key to continue..." key
 				fi
+			elif [[ "$key" == "l" ]]; then
+				git log
 			fi
 
 			cd "$WDIR"
