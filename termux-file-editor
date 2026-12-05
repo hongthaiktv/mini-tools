@@ -672,6 +672,10 @@ action.file() {
 			actions+=( "Run Node.js" "Run NodeMon" )
 			;;
 
+		*".jar")
+			actions+=( "Run Jar" )
+			;;
+
 		*".class")
 			actions+=( "Run Java" )
 			;;
@@ -852,6 +856,12 @@ action.file() {
 
 		"Run NodeMon")
 			nodemon "$1"
+			echo
+			read -rsn1 -p "Press any key to continue..." key
+			;;
+
+		"Run Jar")
+			java -jar "$1"
 			echo
 			read -rsn1 -p "Press any key to continue..." key
 			;;
