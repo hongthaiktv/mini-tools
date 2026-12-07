@@ -321,6 +321,8 @@ action.dir() {
 				eval iDST="$iDST"
 				if [[ ! -z "$iDST" ]]; then
 					mDST="$iDST"
+				else
+					return -1
 				fi
 			else
 				mDST="$DST"
