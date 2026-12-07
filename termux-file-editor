@@ -1017,7 +1017,7 @@ tmenu.fileExplorer() {
 				SRC="$(pwd)"
 			fi
 			unset prevItem
-		elif [[ -f "$TMENU_RESULT" ]]; then
+		elif [[ ! -d "$TMENU_RESULT" ]]; then
 			action.file "$TMENU_RESULT"
 		fi
 	done
