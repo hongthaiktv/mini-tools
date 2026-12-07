@@ -959,7 +959,7 @@ tmenu.fileExplorer() {
 		done
 
 		for file in *; do
-			if [[ -f "$file" ]]; then
+			if [[ ! -d "$file" ]]; then
 				file_list+=( "$file" )
 				(( ++numFile ))
 			fi
