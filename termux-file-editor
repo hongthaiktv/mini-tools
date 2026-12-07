@@ -291,16 +291,24 @@ action.dir() {
 
 		"Move to \"$prevDST\"")
 			if [[ "$1" == "." ]]; then
-				local currentDir="$(basename "$WDIR")"
-				cd ..
-				WDIR="$(pwd)"
-				mv "$currentDir" "$DST"
+				local dotOpt=$(shopt -p dotglob)
+				dotOpt=${dotOpt:7:1}
+				if [[ "$dotOpt" == "u" ]]; then
+					shopt -s dotglob
+					mv ./* "$DST"
+				else mv ./* "$DST"
+				fi
 			else
 				mv "./$1" "$DST"
 			fi
 			if [[ $? -ne 0 ]]; then
 				echo
 				read -rsn1 -p "Press any key to continue..." key
+			else unset prevItem
+			fi
+
+			if [[ "$dotOpt" == "u" ]]; then
+				shopt -u dotglob
 			fi
 			;;
 
@@ -318,10 +326,13 @@ action.dir() {
 				mDST="$DST"
 			fi
 			if [[ "$1" == "." ]]; then
-				local currentDir="$(basename "$WDIR")"
-				cd ..
-				WDIR="$(pwd)"
-				mv "$currentDir" "$mDST"
+				local dotOpt=$(shopt -p dotglob)
+				dotOpt=${dotOpt:7:1}
+				if [[ "$dotOpt" == "u" ]]; then
+					shopt -s dotglob
+					mv ./* "$mDST"
+				else mv ./* "$mDST"
+				fi
 			else
 				mv "./$1" "$mDST"
 			fi
@@ -329,6 +340,11 @@ action.dir() {
 			if [[ $? -ne 0 ]]; then
 				echo
 				read -rsn1 -p "Press any key to continue..." key
+			else unset prevItem
+			fi
+
+			if [[ "$dotOpt" == "u" ]]; then
+				shopt -u dotglob
 			fi
 			;;
 
@@ -348,7 +364,7 @@ action.dir() {
 
 			if [[ "$key" == "y" || "$key" == "Y" ]]; then
 				if [[ "$1" == "." ]]; then
-          			dotOpt=$(shopt -p dotglob)
+          			local dotOpt=$(shopt -p dotglob)
           			dotOpt=${dotOpt:7:1}
 					if [[ "$dotOpt" == "u" ]]; then
 						shopt -s dotglob
