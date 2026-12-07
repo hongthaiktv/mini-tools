@@ -262,7 +262,7 @@ action.dir() {
 
 	case "$TMENU_RESULT" in
 		"Copy to \"$prevDST\"")
-			cp -rf "./$1" "$DST"
+			cp -rfP "./$1" "$DST"
 			if [[ $? -ne 0 ]]; then
 				echo
 				read -rsn1 -p "Press any key to continue..." key
@@ -277,10 +277,10 @@ action.dir() {
 				echo
 				eval cDST="$cDST"
 				if [[ ! -z "$cDST" ]]; then
-					cp -rf "./$1" "$cDST"
+					cp -rfP "./$1" "$cDST"
 				fi
 			else
-				cp -rf "./$1" "$DST"
+				cp -rfP "./$1" "$DST"
 			fi
 
 			if [[ $? -ne 0 ]]; then
@@ -700,7 +700,7 @@ action.file() {
 
 	case "$TMENU_RESULT" in
 		"Copy to \"$prevDST\"")
-			cp -f "./$1" "$DST"
+			cp -fP "./$1" "$DST"
 			if [[ $? -ne 0 ]]; then
 				echo
 				read -rsn1 -p "Press any key to continue..." key
@@ -715,10 +715,10 @@ action.file() {
 				echo
 				eval cDST="$cDST"
 				if [[ ! -z "$cDST" ]]; then
-					cp -f "./$1" "$cDST"
+					cp -fP "./$1" "$cDST"
 				fi
 			else
-				cp -f "./$1" "$DST"
+				cp -fP "./$1" "$DST"
 			fi
 
 			if [[ $? -ne 0 ]]; then
