@@ -949,7 +949,7 @@ tmenu.fileExplorer() {
 		local numFile=0
 
 		for file in *; do
-			if [[ -d "$file" ]]; then
+			if [[ -d "$file" && "$file" != '*' ]]; then
 				file_list+=( "$file" )
 				(( ++numDir ))
 			fi
@@ -959,7 +959,7 @@ tmenu.fileExplorer() {
 		done
 
 		for file in *; do
-			if [[ ! -d "$file" ]]; then
+			if [[ ! -d "$file" && "$file" != '*' ]]; then
 				file_list+=( "$file" )
 				(( ++numFile ))
 			fi
@@ -1017,7 +1017,8 @@ tmenu.fileExplorer() {
 				SRC="$(pwd)"
 			fi
 			unset prevItem
-		elif [[ ! -d "$TMENU_RESULT" ]]; then
+		elif [[ -f "$TMENU_RESULT" || -h "$TMENU_RESULT" ]]; then
+			# bug: can't check file exist with -a|-e
 			action.file "$TMENU_RESULT"
 		fi
 	done
