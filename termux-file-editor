@@ -651,7 +651,7 @@ action.file() {
 
 	actions+=( "Move" "Delete" "Rename" "Edit" "Hash check" "Upload to Mega.nz" )
 
-	if [[ "$1" == "checksums.sha256" ]]; then
+	if [[ "$1" == *'.sha256' ]]; then
 		actions+=( "Checksums" )
 	fi
 
@@ -825,7 +825,7 @@ action.file() {
 			;;
 
 		"Checksums")
-			sha256sum -c "checksums.sha256" 1> /dev/null
+			sha256sum -c "$1" 1> /dev/null
 			if [[ $? -eq 0 ]]; then
 				echo "All files checked OK."
 			fi
