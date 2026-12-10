@@ -228,7 +228,7 @@ action.dir() {
 
 	actions+=( "Move" "Delete" "Rename" "New folder" "New file" "Create checksums" "Upload to Mega.nz" )
 
-	if [[ -f "$1/checksums.sha256" ]]; then
+	if [[ -f "$1/checksums.sha1" || -f "$1/checksums.sha256" || -f "$1/checksums.sha384" || -f "$1/checksums.sha512" || -f "$1/checksums.md5" ]]; then
 		actions+=( "Checksums" )
 	fi
 
@@ -468,12 +468,25 @@ action.dir() {
 
 		"Checksums")
 			cd "$1"
-			sha256sum -c "checksums.sha256" 1> /dev/null
-			if [[ $? -eq 0 ]]; then
+
+			if [[ -f "checksums.sha1" ]]; then
+				sha1sum -c "checksums.sha1" 2>&1 | grep -Eiv "OK$|No such file or directory$"
+			elif [[ -f "checksums.sha256" ]]; then
+				sha256sum -c "checksums.sha256" 2>&1 | grep -Eiv "OK$|No such file or directory$"
+			elif [[ -f "checksums.sha384" ]]; then
+				sha384sum -c "checksums.sha384" 2>&1 | grep -Eiv "OK$|No such file or directory$"
+			elif [[ -f "checksums.sha512" ]]; then
+				sha512sum -c "checksums.sha512" 2>&1 | grep -Eiv "OK$|No such file or directory$"
+			elif [[ -f "checksums.md5" ]]; then
+				md5sum -c "checksums.md5" 2>&1 | grep -Eiv "OK$|No such file or directory$"
+			fi
+
+			if [[ $? -eq 1 ]]; then
 				echo "All files checked OK."
 			fi
 			echo
 			read -rsn1 -p "Press any key to continue..." key
+
 			cd "$WDIR"
 			;;
 
@@ -634,6 +647,7 @@ action.dir() {
 action.file() {
 	declare -a actions
 	local dir="$WDIR"
+	local fileNameLC="${1,,}"
 
 	local title="\033[44m File Action \033[0m\n\033[44m ----------- \033[0m\n\n"
 	printf "$title"
@@ -649,11 +663,15 @@ action.file() {
 		actions+=( "Move to \"$prevDST\"" )
 	fi
 
-	actions+=( "Move" "Delete" "Rename" "Edit" "Hash check" "Upload to Mega.nz" )
+	actions+=( "Move" "Delete" "Rename" "Edit" "Hash check" )
 
-	if [[ "$1" == *'.sha256' ]]; then
+	if [[ "$fileNameLC" == *'.sha1' || "$fileNameLC" == *'.sha256' || "$fileNameLC" == *'.sha384' || "$fileNameLC" == *'.sha512' || "$fileNameLC" == *'.md5' ]]; then
 		actions+=( "Checksums" )
+	else
+		actions+=( "Create checksums" )
 	fi
+
+	actions+=( "Upload to Mega.nz" )
 
 	while [[ ! -z "$dir" ]]; do
 		if [[ -r "$dir" ]]; then
@@ -813,6 +831,30 @@ action.file() {
 			tmenu.hashCheck "$1"
 			;;
 
+		"Create checksums")
+			sha256sum "$1" > "./$1.sha256"
+			if [[ $? -ne 0 ]]; then
+				echo
+				read -rsn1 -p "Press any key to continue..." key
+			fi
+			;;
+
+		"Checksums")
+			case "$fileNameLC" in
+				*'.sha1') sha1sum -c "$1" 2>&1 | grep -Eiv "OK$|No such file or directory$" ;;
+				*'.sha256') sha256sum -c "$1" 2>&1 | grep -Eiv "OK$|No such file or directory$" ;;
+				*'.sha384') sha384sum -c "$1" 2>&1 | grep -Eiv "OK$|No such file or directory$" ;;
+				*'.sha512') sha512sum -c "$1" 2>&1 | grep -Eiv "OK$|No such file or directory$" ;;
+				*'.md5') md5sum -c "$1" 2>&1 | grep -Eiv "OK$|No such file or directory$" ;;
+			esac
+
+			if [[ $? -eq 1 ]]; then
+				echo "All files checked OK."
+			fi
+			echo
+			read -rsn1 -p "Press any key to continue..." key
+			;;
+
 		"Upload to Mega.nz")
 			tmenu.megaExplorer "megaSlDst"
 			if [[ $? -eq 0 ]]; then
@@ -822,15 +864,6 @@ action.file() {
 					read -rsn1 -p "Press any key to continue..." key
 				fi
 			fi
-			;;
-
-		"Checksums")
-			sha256sum -c "$1" 1> /dev/null
-			if [[ $? -eq 0 ]]; then
-				echo "All files checked OK."
-			fi
-			echo
-			read -rsn1 -p "Press any key to continue..." key
 			;;
 
 		"Git checkout")
