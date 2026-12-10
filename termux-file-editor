@@ -226,11 +226,13 @@ action.dir() {
 		actions+=( "Move to \"$prevDST\"" )
 	fi
 
-	actions+=( "Move" "Delete" "Rename" "New folder" "New file" "Create checksums" "Upload to Mega.nz" )
+	actions+=( "Move" "Delete" "Rename" "New folder" "New file" "Create checksums" )
 
 	if [[ -f "$1/checksums.sha1" || -f "$1/checksums.sha256" || -f "$1/checksums.sha384" || -f "$1/checksums.sha512" || -f "$1/checksums.md5" ]]; then
 		actions+=( "Checksums" )
 	fi
+
+	actions+=( "Upload to Mega.nz" )
 
 	if [[ -d "$1/.git" ]]; then
 		actions+=( "Git" )
@@ -446,26 +448,6 @@ action.dir() {
 			cd "$WDIR"
 			;;
 
-		"Upload to Mega.nz")
-			local srcPath=""
-			if [[ "$1" == '.' ]]; then
-				srcPath="$WDIR"
-			elif [[ "$1" == '..' ]]; then
-				srcPath="$(sed -E s/^\(.*\)\\/.*/"\1"/ <<< "$WDIR")"
-			else
-				srcPath="$WDIR/$1"
-			fi
-
-			tmenu.megaExplorer "megaSlDst"
-			if [[ $? -eq 0 ]]; then
-				if [[ "$TMENU_RESULT" != "$ESC_KEY" ]]; then
-					mega-put "$srcPath" "$TMENU_RESULT"
-					echo
-					read -rsn1 -p "Press any key to continue..." key
-				fi
-			fi
-			;;
-
 		"Checksums")
 			cd "$1"
 
@@ -488,6 +470,26 @@ action.dir() {
 			read -rsn1 -p "Press any key to continue..." key
 
 			cd "$WDIR"
+			;;
+
+		"Upload to Mega.nz")
+			local srcPath=""
+			if [[ "$1" == '.' ]]; then
+				srcPath="$WDIR"
+			elif [[ "$1" == '..' ]]; then
+				srcPath="$(sed -E s/^\(.*\)\\/.*/"\1"/ <<< "$WDIR")"
+			else
+				srcPath="$WDIR/$1"
+			fi
+
+			tmenu.megaExplorer "megaSlDst"
+			if [[ $? -eq 0 ]]; then
+				if [[ "$TMENU_RESULT" != "$ESC_KEY" ]]; then
+					mega-put "$srcPath" "$TMENU_RESULT"
+					echo
+					read -rsn1 -p "Press any key to continue..." key
+				fi
+			fi
 			;;
 
 		"Git")
