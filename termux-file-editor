@@ -484,7 +484,7 @@ action.dir() {
 
 			tmenu.megaExplorer "megaSlDst"
 			if [[ $? -eq 0 ]]; then
-				if [[ "$TMENU_RESULT" != "$ESC_KEY" ]]; then
+				if [[ "$TMENU_RESULT" != "$ESC_KEY" && "$TMENU_RESULT" != 'EXIT' ]]; then
 					mega-put "$srcPath" "$TMENU_RESULT"
 					echo
 					read -rsn1 -p "Press any key to continue..." key
@@ -860,7 +860,7 @@ action.file() {
 		"Upload to Mega.nz")
 			tmenu.megaExplorer "megaSlDst"
 			if [[ $? -eq 0 ]]; then
-				if [[ "$TMENU_RESULT" != "$ESC_KEY" ]]; then
+				if [[ "$TMENU_RESULT" != "$ESC_KEY" && "$TMENU_RESULT" != 'EXIT' ]]; then
 					mega-put "$1" "$TMENU_RESULT"
 					echo
 					read -rsn1 -p "Press any key to continue..." key
@@ -2139,7 +2139,7 @@ action.megaDir() {
 
 		"Copy")
 			tmenu.megaExplorer "megaSlDst"
-			if [[ "$TMENU_RESULT" != "$ESC_KEY" ]]; then
+			if [[ "$TMENU_RESULT" != "$ESC_KEY" && "$TMENU_RESULT" != 'EXIT' ]]; then
 				mega-cp "$1" "$TMENU_RESULT"
 			else
 				local cDst
@@ -2161,7 +2161,7 @@ action.megaDir() {
 
 		"Move")
 			tmenu.megaExplorer "megaSlDst"
-			if [[ "$TMENU_RESULT" != "$ESC_KEY" ]]; then
+			if [[ "$TMENU_RESULT" != "$ESC_KEY" && "$TMENU_RESULT" != 'EXIT' ]]; then
 				mega-mv "$1" "$TMENU_RESULT"
 				if [[ $? -eq 0 ]]; then
 					if [[ "$1" == '.' ]]; then
@@ -2600,7 +2600,7 @@ action.megaFile() {
 
 		"Copy")
 			tmenu.megaExplorer "megaSlDst"
-			if [[ "$TMENU_RESULT" != "$ESC_KEY" ]]; then
+			if [[ "$TMENU_RESULT" != "$ESC_KEY" && "$TMENU_RESULT" != 'EXIT' ]]; then
 				mega-cp "$1" "$TMENU_RESULT"
 			else
 				local cDst
@@ -2622,7 +2622,7 @@ action.megaFile() {
 
 		"Move")
 			tmenu.megaExplorer "megaSlDst"
-			if [[ "$TMENU_RESULT" != "$ESC_KEY" ]]; then
+			if [[ "$TMENU_RESULT" != "$ESC_KEY" && "$TMENU_RESULT" != 'EXIT' ]]; then
 				mega-mv "$1" "$TMENU_RESULT"
 				if [[ $? -ne 0 ]]; then
 					echo
@@ -2840,18 +2840,18 @@ tmenu.megaExplorer() {
 			if [[ -z "$1" ]]; then
 				title="\033[41m MEGA FILE EXPLORER (\033[1;32m%s\033[0m\033[41m) ${lineSpacer:0:$(( ${#lineSpacer} - 23 - ${#megauser} ))}\033[0m\n\033[41m%s\033[0m\n\033[47m\033[1;30m %s ${lineSpacer:0:$(( ${#lineSpacer} - 2 - $storageInfoLength ))}\033[0m\n\n[D:\033[1;34m%s\033[0m | F:\033[1;33m%s\033[0m] \033[1;36m%s\033[0m\n(0: Action | Esc+i: %s | Esc+b: %s | Esc+m: Menu)\n\n"
 			elif [[ "$1" == "megaSlDst" ]]; then
-				title="\033[42m MEGA SELECT DESTINATION (\033[1;33m%s\033[0m\033[42m) ${lineSpacer:0:$(( ${#lineSpacer} - 28 - ${#megauser} ))}\033[0m\n\033[42m%s\033[0m\n\033[47m\033[1;30m %s ${lineSpacer:0:$(( ${#lineSpacer} - 2 - $storageInfoLength ))}\033[0m\n\n[D:\033[1;34m%s\033[0m | F:\033[1;33m%s\033[0m] \033[1;36m%s\033[0m\n(0: Action | Esc+i: %s | Esc+b: %s | Esc+m: Menu)\n\n"
+				title="\033[42m MEGA SELECT DESTINATION (\033[1;33m%s\033[0m\033[42m) ${lineSpacer:0:$(( ${#lineSpacer} - 28 - ${#megauser} ))}\033[0m\n\033[42m%s\033[0m\n\033[47m\033[1;30m %s ${lineSpacer:0:$(( ${#lineSpacer} - 2 - $storageInfoLength ))}\033[0m\n\n[D:\033[1;34m%s\033[0m | F:\033[1;33m%s\033[0m] \033[1;36m%s\033[0m\n(0: Select | Esc+i: %s | Esc+b: %s | Esc+m: Menu)\n\n"
 			elif [[ "$1" == "megaSlFile" ]]; then
-				title="\033[42m MEGA SELECT FILE/FOLDER (\033[1;33m%s\033[0m\033[42m) ${lineSpacer:0:$(( ${#lineSpacer} - 28 - ${#megauser} ))}\033[0m\n\033[42m%s\033[0m\n\033[47m\033[1;30m %s ${lineSpacer:0:$(( ${#lineSpacer} - 2 - $storageInfoLength ))}\033[0m\n\n[D:\033[1;34m%s\033[0m | F:\033[1;33m%s\033[0m] \033[1;36m%s\033[0m\n(0: Action | Esc+i: %s | Esc+b: %s | Esc+m: Menu)\n\n"
+				title="\033[42m MEGA SELECT FILE/FOLDER (\033[1;33m%s\033[0m\033[42m) ${lineSpacer:0:$(( ${#lineSpacer} - 28 - ${#megauser} ))}\033[0m\n\033[42m%s\033[0m\n\033[47m\033[1;30m %s ${lineSpacer:0:$(( ${#lineSpacer} - 2 - $storageInfoLength ))}\033[0m\n\n[D:\033[1;34m%s\033[0m | F:\033[1;33m%s\033[0m] \033[1;36m%s\033[0m\n(0: Select | Esc+i: %s | Esc+b: %s | Esc+m: Menu)\n\n"
 			fi
 			printf "$title" "$megauser" "$lineSeparator" "$storageInfo" "$numDir" "$numFile" "$MEGAWDIR" "$txtEscI" "$txtEscB"
 		else
 			if [[ -z "$1" ]]; then
 				title="\033[41m MEGA FILE EXPLORER (\033[1;32m%s\033[0m\033[41m) ${lineSpacer:0:$(( ${#lineSpacer} - 23 - ${#megauser} ))}\033[0m\n\033[41m%s\033[0m\n\033[47m\033[1;30m %s ${lineSpacer:0:$(( ${#lineSpacer} - 2 - $storageInfoLength ))}\033[0m\n\n[D:\033[1;34m%s\033[0m | F:\033[1;33m%s\033[0m] \033[1;36m%s\033[0m\n(0: Action | Esc+l: Logout | Esc+m: Menu)\n\n"
 			elif [[ "$1" == "megaSlDst" ]]; then
-				title="\033[42m MEGA SELECT DESTINATION (\033[1;33m%s\033[0m\033[42m) ${lineSpacer:0:$(( ${#lineSpacer} - 28 - ${#megauser} ))}\033[0m\n\033[42m%s\033[0m\n\033[47m\033[1;30m %s ${lineSpacer:0:$(( ${#lineSpacer} - 2 - $storageInfoLength ))}\033[0m\n\n[D:\033[1;34m%s\033[0m | F:\033[1;33m%s\033[0m] \033[1;36m%s\033[0m\n(0: Action | Esc+l: Logout | Esc+m: Menu)\n\n"
+				title="\033[42m MEGA SELECT DESTINATION (\033[1;33m%s\033[0m\033[42m) ${lineSpacer:0:$(( ${#lineSpacer} - 28 - ${#megauser} ))}\033[0m\n\033[42m%s\033[0m\n\033[47m\033[1;30m %s ${lineSpacer:0:$(( ${#lineSpacer} - 2 - $storageInfoLength ))}\033[0m\n\n[D:\033[1;34m%s\033[0m | F:\033[1;33m%s\033[0m] \033[1;36m%s\033[0m\n(0: Select | Esc+l: Logout | Esc+m: Menu)\n\n"
 			elif [[ "$1" == "megaSlFile" ]]; then
-				title="\033[42m MEGA SELECT FILE/FOLDER (\033[1;33m%s\033[0m\033[42m) ${lineSpacer:0:$(( ${#lineSpacer} - 28 - ${#megauser} ))}\033[0m\n\033[42m%s\033[0m\n\033[47m\033[1;30m %s ${lineSpacer:0:$(( ${#lineSpacer} - 2 - $storageInfoLength ))}\033[0m\n\n[D:\033[1;34m%s\033[0m | F:\033[1;33m%s\033[0m] \033[1;36m%s\033[0m\n(0: Action | Esc+l: Logout | Esc+m: Menu)\n\n"
+				title="\033[42m MEGA SELECT FILE/FOLDER (\033[1;33m%s\033[0m\033[42m) ${lineSpacer:0:$(( ${#lineSpacer} - 28 - ${#megauser} ))}\033[0m\n\033[42m%s\033[0m\n\033[47m\033[1;30m %s ${lineSpacer:0:$(( ${#lineSpacer} - 2 - $storageInfoLength ))}\033[0m\n\n[D:\033[1;34m%s\033[0m | F:\033[1;33m%s\033[0m] \033[1;36m%s\033[0m\n(0: Select | Esc+l: Logout | Esc+m: Menu)\n\n"
 			fi
 			printf "$title" "$megauser" "$lineSeparator" "$storageInfo" "$numDir" "$numFile" "$MEGAWDIR"
 		fi
