@@ -2235,7 +2235,7 @@ action.megaDir() {
 	case "$TMENU_RESULT" in
 		"Upload")
 			tmenu.fileExplorer "slFile"
-			if [[ "$TMENU_RESULT" != "$ESC_KEY" ]]; then
+			if [[ "$TMENU_RESULT" != "$ESC_KEY" && "$TMENU_RESULT" != 'EXIT' ]]; then
 				mega-put "$TMENU_RESULT" "$1"
 				if [[ "$megauser" != 'Shared Link' ]]; then
 					getMegaUsedStorage
