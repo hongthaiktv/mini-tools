@@ -86,7 +86,7 @@ tmenu.loadConfig() {
 			fi
 		fi
 	else
-		mkdir "$HOME/.tfe"
+		mkdir -p "$HOME/.tfe/certs"
 		echo "srcDir: $HOME" > "$HOME/.tfe/config"
 		echo "dstDir: $HOME" >> "$HOME/.tfe/config"
 		echo "megaSrcDir: /" >> "$HOME/.tfe/config"
@@ -673,6 +673,12 @@ action.file() {
 		actions+=( "Create checksums" )
 	fi
 
+	if [[ "$fileNameLC" == *'.der' || "$fileNameLC" == *'.enc' || "$fileNameLC" == *'.p7m' ]]; then
+		actions+=( "Decrypt" )
+	else
+		actions+=( "Encrypt" )
+	fi
+
 	actions+=( "Upload to Mega.nz" )
 
 	while [[ ! -z "$dir" ]]; do
@@ -691,7 +697,7 @@ action.file() {
 		actions+=( "Run" )
 	fi
 
-	case "$1" in
+	case "$fileNameLC" in
 		*".deb")
 			actions+=( "Install" )
 			;;
@@ -724,6 +730,10 @@ action.file() {
 
 		*".txt")
 			actions+=( "to JSON" )
+			;;
+
+		*'.pem'|*'.crt')
+			actions+=( "View Certificate" )
 			;;
 	esac
 
@@ -857,6 +867,112 @@ action.file() {
 			read -rsn1 -p "Press any key to continue..." key
 			;;
 
+		"Encrypt")
+			local dotOpt=$(shopt -p dotglob)
+			dotOpt=${dotOpt:7:1}
+			if [[ "$dotOpt" == "u" ]]; then
+				shopt -s dotglob
+			fi
+
+			local certs=()
+			for file in "$HOME/.tfe/certs/"*; do
+				if [[ -f "$file" && ( "$file" == *.crt || "$file" == *.pem ) ]]; then
+					certs+=( "$(basename "$file")" )
+				fi
+			done
+
+			if [[ ${#certs[@]} -gt 0 ]]; then
+				local title="\033[44m Select Recipient Certificate \033[0m\n\033[44m ---------------------------- \033[0m\n\n"
+				printf "$title"
+				tmenu "${certs[@]}"
+
+				for (( i=0 ; i<${#certs[@]} ; i++ )); do
+					if [[ "$TMENU_RESULT" == "${certs[$i]}" ]]; then
+						openssl cms -encrypt -binary -outform der -aes-256-gcm -in "$1" -out "$1.der" "$HOME/.tfe/certs/$TMENU_RESULT"
+						if [[ $? -ne 0 ]]; then
+							echo
+							read -rsn1 -p "Press any key to continue..." key
+						fi
+						break
+					fi
+				done
+			else
+				echo "Don't have any certificate to encrypt."
+				printf "Please add certificate to \033[1;36m$HOME/.tfe/certs\033[0m\n"
+				echo
+				read -rep "select | (c)ancel | enter certificate path: (select) " cert
+				echo
+				if [[ -z "$cert" ]]; then
+					tmenu.fileExplorer "slFile"
+					cert="$TMENU_RESULT"
+				fi
+				if [[ "$cert" != "$ESC_KEY" && "$cert" != 'c' && "$cert" != 'C' && "$cert" != 'EXIT' ]]; then
+					openssl cms -encrypt -binary -outform der -aes-256-gcm -in "$1" -out "$1.der" "$cert"
+					if [[ $? -ne 0 ]]; then
+						echo
+						read -rsn1 -p "Press any key to continue..." key
+					fi
+				fi
+			fi
+
+			if [[ "$dotOpt" == "u" ]]; then
+				shopt -u dotglob
+			fi
+			;;
+
+		"Decrypt")
+			local dotOpt=$(shopt -p dotglob)
+			dotOpt=${dotOpt:7:1}
+			if [[ "$dotOpt" == "u" ]]; then
+				shopt -s dotglob
+			fi
+
+			local keys=()
+			for file in "$HOME/.tfe/certs/"*; do
+				if [[ -f "$file" && "$file" == *.key ]]; then
+					keys+=( "$(basename "$file")" )
+				fi
+			done
+
+			if [[ ${#keys[@]} -gt 0 ]]; then
+				local title="\033[44m Select Private Key \033[0m\n\033[44m ------------------ \033[0m\n\n"
+				printf "$title"
+				tmenu "${keys[@]}"
+
+				for (( i=0 ; i<${#keys[@]} ; i++ )); do
+					if [[ "$TMENU_RESULT" == "${keys[$i]}" ]]; then
+						openssl cms -decrypt -binary -inform der -aes-256-gcm -in "$1" -inkey "$HOME/.tfe/certs/$TMENU_RESULT" -out "${1%.*}"
+						if [[ $? -ne 0 ]]; then
+							echo
+							read -rsn1 -p "Press any key to continue..." key
+						fi
+						break
+					fi
+				done
+			else
+				echo "Don't have any private key to decrypt."
+				printf "Please add private key to \033[1;36m$HOME/.tfe/certs\033[0m\n"
+				echo
+				read -rep "select | (c)ancel | enter key path: (select) " privateKey
+				echo
+				if [[ -z "$privateKey" ]]; then
+					tmenu.fileExplorer "slFile"
+					privateKey="$TMENU_RESULT"
+				fi
+				if [[ "$privateKey" != "$ESC_KEY" && "$privateKey" != 'c' && "$privateKey" != 'C' && "$privateKey" != 'EXIT' ]]; then
+					openssl cms -decrypt -binary -inform der -aes-256-gcm -in "$1" -inkey "$privateKey" -out "${1%.*}"
+					if [[ $? -ne 0 ]]; then
+						echo
+						read -rsn1 -p "Press any key to continue..." key
+					fi
+				fi
+			fi
+
+			if [[ "$dotOpt" == "u" ]]; then
+				shopt -u dotglob
+			fi
+			;;
+
 		"Upload to Mega.nz")
 			tmenu.megaExplorer "megaSlDst"
 			if [[ $? -eq 0 ]]; then
@@ -948,6 +1064,13 @@ action.file() {
 				printf "\n]\n\n" >> "$fName"
 			fi
 			unset IFS
+			;;
+
+		"View Certificate")
+			local certInfo="$(openssl x509 -in "$1" -subject -issuer -dates -serial -fingerprint -sha256 -email -multi -noout | sed -E "s/(^subject.*$)/\n\\\033[1;36m\1\\\033[0m/")"
+			printf "$certInfo\n"
+			echo
+			read -rsn1 -p "Press any key to continue..." key
 			;;
 
 		"Zip")
