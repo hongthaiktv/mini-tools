@@ -232,7 +232,7 @@ action.dir() {
 		actions+=( "Checksums" )
 	fi
 
-	actions+=( "Upload to Mega.nz" )
+	actions+=( "Encrypt" "Upload to Mega.nz" )
 
 	if [[ -d "$1/.git" ]]; then
 		actions+=( "Git" )
@@ -470,6 +470,82 @@ action.dir() {
 			read -rsn1 -p "Press any key to continue..." key
 
 			cd "$WDIR"
+			;;
+
+		"Encrypt")
+			local dotOpt=$(shopt -p dotglob)
+			dotOpt=${dotOpt:7:1}
+			if [[ "$dotOpt" == "u" ]]; then
+				shopt -s dotglob
+			fi
+
+			local zDst
+			local zName="$1.zip"
+			if [[ "$1" == "." ]]; then
+				zName="${WDIR##*/}.zip"
+			fi
+			7zz a -snl "$zName" "$1"
+			echo
+
+			local certs=()
+			for file in "$HOME/.tfe/certs/"*; do
+				if [[ -f "$file" && ( "$file" == *.crt || "$file" == *.pem ) ]]; then
+					certs+=( "$(basename "$file")" )
+				fi
+			done
+
+			if [[ ${#certs[@]} -gt 0 ]]; then
+				local title="\033[44m Select Recipient Certificate \033[0m\n\033[44m ---------------------------- \033[0m\n\n"
+				printf "$title"
+				tmenu "${certs[@]}"
+
+				if [[ "$TMENU_RESULT" == "$ESC_KEY" ]]; then
+					read -rep "Certificate: (cancel) " cert
+					echo
+					eval cert="$cert"
+					if [[ -n "$cert" ]]; then
+						openssl cms -encrypt -binary -outform der -aes-256-gcm -in "$zName" -out "$zName.der" "$cert"
+						if [[ $? -ne 0 ]]; then
+							echo
+							read -rsn1 -p "Press any key to continue..." key
+						fi
+					fi
+				elif [[ "$TMENU_RESULT" != 'EXIT' ]]; then
+					for (( i=0 ; i<${#certs[@]} ; i++ )); do
+						if [[ "$TMENU_RESULT" == "${certs[$i]}" ]]; then
+							openssl cms -encrypt -binary -outform der -aes-256-gcm -in "$zName" -out "$zName.der" "$HOME/.tfe/certs/$TMENU_RESULT"
+							if [[ $? -ne 0 ]]; then
+								echo
+								read -rsn1 -p "Press any key to continue..." key
+							fi
+							break
+						fi
+					done
+				fi
+			else
+				echo "Don't have any certificate to encrypt."
+				printf "Please add certificate to \033[1;36m$HOME/.tfe/certs\033[0m\n"
+				echo
+				read -rep "select | (c)ancel | enter certificate path: (select) " cert
+				echo
+				if [[ -z "$cert" ]]; then
+					tmenu.fileExplorer "slFile"
+					cert="$TMENU_RESULT"
+				fi
+				if [[ "$cert" != "$ESC_KEY" && "$cert" != 'c' && "$cert" != 'C' && "$cert" != 'EXIT' ]]; then
+					openssl cms -encrypt -binary -outform der -aes-256-gcm -in "$zName" -out "$zName.der" "$cert"
+					if [[ $? -ne 0 ]]; then
+						echo
+						read -rsn1 -p "Press any key to continue..." key
+					fi
+				fi
+			fi
+
+			rm -f "$zName"
+
+			if [[ "$dotOpt" == "u" ]]; then
+				shopt -u dotglob
+			fi
 			;;
 
 		"Upload to Mega.nz")
