@@ -886,16 +886,29 @@ action.file() {
 				printf "$title"
 				tmenu "${certs[@]}"
 
-				for (( i=0 ; i<${#certs[@]} ; i++ )); do
-					if [[ "$TMENU_RESULT" == "${certs[$i]}" ]]; then
-						openssl cms -encrypt -binary -outform der -aes-256-gcm -in "$1" -out "$1.der" "$HOME/.tfe/certs/$TMENU_RESULT"
+				if [[ "$TMENU_RESULT" == "$ESC_KEY" ]]; then
+					read -rep "Certificate: (cancel) " cert
+					echo
+					eval cert="$cert"
+					if [[ -n "$cert" ]]; then
+						openssl cms -encrypt -binary -outform der -aes-256-gcm -in "$1" -out "$1.der" "$cert"
 						if [[ $? -ne 0 ]]; then
 							echo
 							read -rsn1 -p "Press any key to continue..." key
 						fi
-						break
 					fi
-				done
+				elif [[ "$TMENU_RESULT" != 'EXIT' ]]; then
+					for (( i=0 ; i<${#certs[@]} ; i++ )); do
+						if [[ "$TMENU_RESULT" == "${certs[$i]}" ]]; then
+							openssl cms -encrypt -binary -outform der -aes-256-gcm -in "$1" -out "$1.der" "$HOME/.tfe/certs/$TMENU_RESULT"
+							if [[ $? -ne 0 ]]; then
+								echo
+								read -rsn1 -p "Press any key to continue..." key
+							fi
+							break
+						fi
+					done
+				fi
 			else
 				echo "Don't have any certificate to encrypt."
 				printf "Please add certificate to \033[1;36m$HOME/.tfe/certs\033[0m\n"
@@ -939,16 +952,29 @@ action.file() {
 				printf "$title"
 				tmenu "${keys[@]}"
 
-				for (( i=0 ; i<${#keys[@]} ; i++ )); do
-					if [[ "$TMENU_RESULT" == "${keys[$i]}" ]]; then
-						openssl cms -decrypt -binary -inform der -aes-256-gcm -in "$1" -inkey "$HOME/.tfe/certs/$TMENU_RESULT" -out "${1%.*}"
+				if [[ "$TMENU_RESULT" == "$ESC_KEY" ]]; then
+					read -rep "Private Key: (cancel) " privateKey
+					echo
+					eval privateKey="$privateKey"
+					if [[ -n "$privateKey" ]]; then
+						openssl cms -decrypt -binary -inform der -aes-256-gcm -in "$1" -inkey "$privateKey" -out "${1%.*}"
 						if [[ $? -ne 0 ]]; then
 							echo
 							read -rsn1 -p "Press any key to continue..." key
 						fi
-						break
 					fi
-				done
+				elif [[ "$TMENU_RESULT" != 'EXIT' ]]; then
+					for (( i=0 ; i<${#keys[@]} ; i++ )); do
+						if [[ "$TMENU_RESULT" == "${keys[$i]}" ]]; then
+							openssl cms -decrypt -binary -inform der -aes-256-gcm -in "$1" -inkey "$HOME/.tfe/certs/$TMENU_RESULT" -out "${1%.*}"
+							if [[ $? -ne 0 ]]; then
+								echo
+								read -rsn1 -p "Press any key to continue..." key
+							fi
+							break
+						fi
+					done
+				fi
 			else
 				echo "Don't have any private key to decrypt."
 				printf "Please add private key to \033[1;36m$HOME/.tfe/certs\033[0m\n"
