@@ -1,6 +1,7 @@
 #!/data/data/com.termux/files/usr/bin/bash
 
 source /data/data/com.termux/files/home/bin/tmenu.sh
+source /data/data/com.termux/files/home/bin/internet_tools.sh
 
 #			FG(N)	BG(N)	FG(L)	BG(L)
 #	Black	30		40		90		100
@@ -1184,7 +1185,13 @@ action.file() {
 			;;
 
 		"View Certificate")
-			local certInfo="$(openssl x509 -in "$1" -subject -issuer -dates -serial -fingerprint -sha256 -email -multi -noout | sed -E "s/(^subject.*$)/\n\\\033[1;36m\1\\\033[0m/")"
+			local version="$(openssl version)"
+			version=${version:8:1}
+			local multi=''
+			if [[ $version -ge 4 ]]; then
+				multi='-multi'
+			fi
+			local certInfo="$(openssl x509 -in "$1" -subject -issuer -dates -serial -fingerprint -sha256 -email -noout "$multi" | sed -E "s/(^subject.*$)/\n\\\033[1;36m\1\\\033[0m/")"
 			printf "$certInfo\n"
 			echo
 			read -rsn1 -p "Press any key to continue..." key
@@ -3318,7 +3325,7 @@ until [[ "$TMENU_RESULT" == "EXIT" ]]; do
 	echo
 	echo
 
-	tmenu "1. File explorer" "2. Backup document" "3. Backup snippets" "4. Backup Vim" "5. Vim" "6. Puppet" "7. Sync all" "8. Mega.nz" "9. Exit"
+	tmenu "1. File explorer" "2. Backup document" "3. Backup snippets" "4. Backup Vim" "5. Vim" "6. Puppet" "7. Sync all" "8. Mega.nz" "9. Internet Tools" "10. Exit"
 
 	case "$TMENU_RESULT" in
 		"1. File explorer") tmenu.fileExplorer ;;
@@ -3491,7 +3498,11 @@ until [[ "$TMENU_RESULT" == "EXIT" ]]; do
 			tmenu.megaExplorer
 			;;
 
-		"9. Exit" | "0" | "$ESC_KEY") exit ;;
+		"9. Internet Tools")
+			internet_tools.show
+			;;
+
+		"10. Exit" | "0" | "$ESC_KEY" | 'EXIT') exit ;;
 	esac
 done
 
