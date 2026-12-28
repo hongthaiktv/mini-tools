@@ -24,7 +24,7 @@ internet_tools.save_certificate() {
 			msg='Save all certificates chain to'
 		fi
 		read -rn1 -p "$msg "$'\033[1;36m'"~/.tfe/certs"$'\033[0m? (Y/n) ' saveToCerts
-		if [[ -n "$certsDir" ]]; then
+		if [[ -n "$saveToCerts" ]]; then
 			echo
 		fi
 	fi
