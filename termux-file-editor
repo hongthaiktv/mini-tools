@@ -500,10 +500,14 @@ action.dir() {
 				tmenu "${certs[@]}"
 
 				if [[ "$TMENU_RESULT" == "$ESC_KEY" ]]; then
-					read -rep "Certificate: (cancel) " cert
+					read -rep "select | (c)ancel | path: (select) " cert
 					echo
 					eval cert="$cert"
-					if [[ -n "$cert" ]]; then
+					if [[ -z "$cert" ]]; then
+						tmenu.fileExplorer "slFile"
+						cert="$TMENU_RESULT"
+					fi
+					if [[ "$cert" != "$ESC_KEY" && "$cert" != 'c' && "$cert" != 'C' && "$cert" != 'EXIT' ]]; then
 						openssl cms -encrypt -binary -outform der -aes-256-gcm -in "$zName" -out "$zName.der" "$cert"
 						if [[ $? -ne 0 ]]; then
 							echo
@@ -526,8 +530,9 @@ action.dir() {
 				echo "Don't have any certificate to encrypt."
 				printf "Please add certificate to \033[1;36m$HOME/.tfe/certs\033[0m\n"
 				echo
-				read -rep "select | (c)ancel | enter certificate path: (select) " cert
+				read -rep "select | (c)ancel | path: (select) " cert
 				echo
+				eval cert="$cert"
 				if [[ -z "$cert" ]]; then
 					tmenu.fileExplorer "slFile"
 					cert="$TMENU_RESULT"
@@ -963,10 +968,14 @@ action.file() {
 				tmenu "${certs[@]}"
 
 				if [[ "$TMENU_RESULT" == "$ESC_KEY" ]]; then
-					read -rep "Certificate: (cancel) " cert
+					read -rep "select | (c)ancel | path: (select) " cert
 					echo
 					eval cert="$cert"
-					if [[ -n "$cert" ]]; then
+					if [[ -z "$cert" ]]; then
+						tmenu.fileExplorer "slFile"
+						cert="$TMENU_RESULT"
+					fi
+					if [[ "$cert" != "$ESC_KEY" && "$cert" != 'c' && "$cert" != 'C' && "$cert" != 'EXIT' ]]; then
 						openssl cms -encrypt -binary -outform der -aes-256-gcm -in "$1" -out "$1.der" "$cert"
 						if [[ $? -ne 0 ]]; then
 							echo
@@ -989,8 +998,9 @@ action.file() {
 				echo "Don't have any certificate to encrypt."
 				printf "Please add certificate to \033[1;36m$HOME/.tfe/certs\033[0m\n"
 				echo
-				read -rep "select | (c)ancel | enter certificate path: (select) " cert
+				read -rep "select | (c)ancel | path: (select) " cert
 				echo
+				eval cert="$cert"
 				if [[ -z "$cert" ]]; then
 					tmenu.fileExplorer "slFile"
 					cert="$TMENU_RESULT"
@@ -1029,10 +1039,14 @@ action.file() {
 				tmenu "${keys[@]}"
 
 				if [[ "$TMENU_RESULT" == "$ESC_KEY" ]]; then
-					read -rep "Private Key: (cancel) " privateKey
+					read -rep "select | (c)ancel | path: (select) " privateKey
 					echo
 					eval privateKey="$privateKey"
-					if [[ -n "$privateKey" ]]; then
+					if [[ -z "$privateKey" ]]; then
+						tmenu.fileExplorer "slFile"
+						privateKey="$TMENU_RESULT"
+					fi
+					if [[ "$privateKey" != "$ESC_KEY" && "$privateKey" != 'c' && "$privateKey" != 'C' && "$privateKey" != 'EXIT' ]]; then
 						openssl cms -decrypt -binary -inform der -aes-256-gcm -in "$1" -inkey "$privateKey" -out "${1%.*}"
 						if [[ $? -ne 0 ]]; then
 							echo
@@ -1055,8 +1069,9 @@ action.file() {
 				echo "Don't have any private key to decrypt."
 				printf "Please add private key to \033[1;36m$HOME/.tfe/certs\033[0m\n"
 				echo
-				read -rep "select | (c)ancel | enter key path: (select) " privateKey
+				read -rep "select | (c)ancel | path: (select) " privateKey
 				echo
+				eval privateKey="$privateKey"
 				if [[ -z "$privateKey" ]]; then
 					tmenu.fileExplorer "slFile"
 					privateKey="$TMENU_RESULT"
