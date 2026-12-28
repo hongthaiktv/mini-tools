@@ -12,13 +12,30 @@ menu.internet_tools() {
 internet_tools.save_certificate() {
 	local url
 	local action
+	local certsDir='.'
 	read -rep "https://" url
 	read -rn1 -p "Save | All | View | Cancel? (S/a/v/c) " action
+	if [[ -z "$action" || "$action" == 's' || "$action" == 'S' || "$action" == 'a' || "$action" == 'A' ]]; then
+		if [[ -n "$action" ]]; then
+			echo
+		fi
+		local msg='Save certificate to'
+		if [[ "$action" == 'a' || "$action" == 'A' ]]; then
+			msg='Save all certificates chain to'
+		fi
+		read -rn1 -p "$msg "$'\033[1;36m'"~/.tfe/certs"$'\033[0m? (Y/n) ' saveToCerts
+		if [[ -n "$certsDir" ]]; then
+			echo
+		fi
+	fi
 	echo
+	if [[ -z "$saveToCerts" || "$saveToCerts" == 'y' || "$saveToCerts" == 'Y' ]]; then
+		certsDir="$HOME/.tfe/certs"
+	fi
 	if [[ -z "$action" || "$action" == 's' || "$action" == 'S' ]]; then
-		echo | openssl s_client -4 -connect "$url:443" | openssl x509 -out "$url.crt"
+		echo | openssl s_client -4 -connect "$url:443" | openssl x509 -out "$certsDir/$url.crt"
 	elif [[ "$action" == 'a' || "$action" == 'A' ]]; then
-		echo | openssl s_client -4 -showcerts -connect "$url:443" | sed -n "/-----BEGIN CERTIFICATE-----/,/-----END CERTIFICATE-----/p" > "$url.pem"
+		echo | openssl s_client -4 -showcerts -connect "$url:443" | sed -n "/-----BEGIN CERTIFICATE-----/,/-----END CERTIFICATE-----/p" > "$certsDir/$url.pem"
 	elif [[ "$action" == 'v' || "$action" == 'V' ]]; then
 		local version="$(openssl version)"
 		version=${version:8:1}
