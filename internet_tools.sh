@@ -1,12 +1,13 @@
 #!/data/data/com.termux/files/usr/bin/bash
 
+lineSpacer="                                                        "
+lineSeparator=" ------------------------------------------------------ "
+
 menu.internet_tools() {
 	clear
 	local menu_title='INTERNET TOOLS'
-	local lineSpacer="                                                        "
-	local lineSeparator=" ------------------------------------------------------ "
 	printf "\033[44m $menu_title \033[0m\n\033[44m ${lineSeparator:1:${#menu_title}} \033[0m\n\n"
-	tmenu "1. Save Certificate"
+	tmenu "1. Save Certificate" "2. Upload to MSpreader"
 }
 
 internet_tools.save_certificate() {
@@ -51,12 +52,100 @@ internet_tools.save_certificate() {
 	read -rsn1 -p "Press any key to continue..." key
 }
 
+internet_tools.uploadToMSpreader() {
+	if [[ ! -f "$HOME/.tfe/mspreader" && ! -h "$HOME/.tfe/mspreader" ]]; then
+		if [[ -e "$HOME/.tfe/mspreader" ]]; then
+			printf "Can't create \033[1;31m~/.tfe/mspreader\033[0m. File exist!\n"
+			echo
+			ls -ld "$HOME/.tfe/mspreader"
+			echo
+			read -rsn1 -p "Press any key to continue..." key
+			return 1
+		fi
+		touch "$HOME/.tfe/mspreader"
+	fi
+
+	local prevIFS="$IFS"
+	IFS=$'\n'
+	local urls=( $(cat "$HOME/.tfe/mspreader") )
+	IFS="$prevIFS"
+
+	local url file message integrity spreader="curl"
+	if [[ ${#urls[@]} -eq 0 ]]; then
+		read -rep "Address: " url
+		read -rep "File: " file
+		eval file="$file"
+		read -rep "Message: " message
+		echo
+		integrity="$(sha1sum "$file" | grep -Eo "^[^ ]+")"
+		curl -F "files=@$file" -F "message=$message" -F "spreader=$spreader" "$url?integrity=$integrity"
+		if [[ $? -eq 0 ]]; then
+			echo "$url" >> "$HOME/.tfe/mspreader"
+		fi
+		echo
+		echo
+		read -rsn1 -p "Press any key to continue..." key
+	else
+		local menu_title='Select Address'
+		printf "\033[44m $menu_title \033[0m\n\033[44m ${lineSeparator:1:${#menu_title}} \033[0m\n\n"
+		tmenu "${urls[@]}"
+		if [[ "$TMENU_RESULT" == "$ESC_KEY" ]]; then
+			read -rep "Address: " url
+			read -rep "File: " file
+			eval file="$file"
+			read -rep "Message: " message
+			echo
+			integrity="$(sha1sum "$file" | grep -Eo "^[^ ]+")"
+			curl -F "files=@$file" -F "message=$message" -F "spreader=$spreader" "$url?integrity=$integrity"
+			if [[ $? -eq 0 ]]; then
+				local exist=0
+				for (( i=0 ; i<${#urls[@]} ; i++ )); do
+					if [[ "$url" == "${urls[$i]}" ]]; then
+						exist=1
+						break
+					fi
+				done
+				if [[ $exist -eq 0 ]]; then
+					echo "$url" >> "$HOME/.tfe/mspreader"
+				fi
+			fi
+			echo
+			echo
+			read -rsn1 -p "Press any key to continue..." key
+		elif [[ "$TMENU_RESULT" != 'EXIT' && "$TMENU_RESULT" != 'MAINMENU' ]]; then
+			for (( i=0 ; i<${#urls[@]} ; i++ )); do
+				if [[ "$TMENU_RESULT" == "${urls[$i]}" ]]; then
+					url="$TMENU_RESULT"
+					read -rep "File: " file
+					eval file="$file"
+					read -rep "Message: " message
+					echo
+					integrity="$(sha1sum "$file" | grep -Eo "^[^ ]+")"
+					curl -F "files=@$file" -F "message=$message" -F "spreader=$spreader" "$url?integrity=$integrity"
+					echo
+					echo
+					read -rsn1 -p "Press any key to continue..." key
+					break
+				fi
+			done
+		fi
+	fi
+}
+
 internet_tools.show() {
-	until [[ "$TMENU_RESULT" == "$ESC_KEY" || "$TMENU_RESULT" == 'EXIT' || "$TMENU_RESULT" == 'MAINMENU' ]]; do
+	until [[ "$TMENU_RESULT" == 'EXIT' || "$TMENU_RESULT" == 'MAINMENU' ]]; do
 		menu.internet_tools
 		case "$TMENU_RESULT" in
 			"1. Save Certificate")
 				internet_tools.save_certificate
+				;;
+
+			"2. Upload to MSpreader")
+				internet_tools.uploadToMSpreader
+				;;
+
+			"$ESC_KEY")
+				break
 				;;
 		esac
 	done
