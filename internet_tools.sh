@@ -73,8 +73,15 @@ internet_tools.uploadToMSpreader() {
 	local url file message integrity spreader="curl"
 	if [[ ${#urls[@]} -eq 0 ]]; then
 		read -rep "Address: " url
-		read -rep "File: " file
+		read -rep "File: (select) " file
 		eval file="$file"
+		if [[ -z "$file" ]]; then
+			tmenu.fileExplorer "slFile"
+			file="$TMENU_RESULT"
+			if [[ "$file" == "$ESC_KEY" || "$file" == 'EXIT' ]]; then
+				return 1
+			fi
+		fi
 		read -rep "Message: " message
 		echo
 		integrity="$(sha1sum "$file" | grep -Eo "^[^ ]+")"
@@ -91,8 +98,15 @@ internet_tools.uploadToMSpreader() {
 		tmenu "${urls[@]}"
 		if [[ "$TMENU_RESULT" == "$ESC_KEY" ]]; then
 			read -rep "Address: " url
-			read -rep "File: " file
+			read -rep "File: (select) " file
 			eval file="$file"
+			if [[ -z "$file" ]]; then
+				tmenu.fileExplorer "slFile"
+				file="$TMENU_RESULT"
+				if [[ "$file" == "$ESC_KEY" || "$file" == 'EXIT' ]]; then
+					return 1
+				fi
+			fi
 			read -rep "Message: " message
 			echo
 			integrity="$(sha1sum "$file" | grep -Eo "^[^ ]+")"
@@ -116,8 +130,15 @@ internet_tools.uploadToMSpreader() {
 			for (( i=0 ; i<${#urls[@]} ; i++ )); do
 				if [[ "$TMENU_RESULT" == "${urls[$i]}" ]]; then
 					url="$TMENU_RESULT"
-					read -rep "File: " file
+					read -rep "File: (select) " file
 					eval file="$file"
+					if [[ -z "$file" ]]; then
+						tmenu.fileExplorer "slFile"
+						file="$TMENU_RESULT"
+						if [[ "$file" == "$ESC_KEY" || "$file" == 'EXIT' ]]; then
+							return 1
+						fi
+					fi
 					read -rep "Message: " message
 					echo
 					integrity="$(sha1sum "$file" | grep -Eo "^[^ ]+")"
