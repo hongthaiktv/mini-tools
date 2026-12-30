@@ -7,7 +7,7 @@ menu.internet_tools() {
 	clear
 	local menu_title='INTERNET TOOLS'
 	printf "\033[44m $menu_title \033[0m\n\033[44m ${lineSeparator:1:${#menu_title}} \033[0m\n\n"
-	tmenu "1. Save Certificate" "2. Upload to MSpreader"
+	tmenu "1. Save Certificate" "2. Upload to MSpreader" "3. Message to MSpreader"
 }
 
 internet_tools.save_certificate() {
@@ -70,9 +70,13 @@ internet_tools.uploadToMSpreader() {
 	local urls=( $(cat "$HOME/.tfe/mspreader") )
 	IFS="$prevIFS"
 
-	local url file message integrity spreader="curl"
+	local url file message integrity spreader="curl" isSecret
 	if [[ ${#urls[@]} -eq 0 ]]; then
 		read -rep "Address: " url
+		isSecret="${url:0:1}"
+		if [[ "$isSecret" == '!' ]]; then
+			url="${url:1}"
+		fi
 		read -rep "File: (select) " file
 		eval file="$file"
 		if [[ -z "$file" ]]; then
@@ -87,7 +91,9 @@ internet_tools.uploadToMSpreader() {
 		integrity="$(sha1sum "$file" | grep -Eo "^[^ ]+")"
 		curl -F "files=@$file" -F "message=$message" -F "spreader=$spreader" "$url?integrity=$integrity"
 		if [[ $? -eq 0 ]]; then
-			echo "$url" >> "$HOME/.tfe/mspreader"
+			if [[ "$isSecret" != '!' ]]; then
+				echo "$url" >> "$HOME/.tfe/mspreader"
+			fi
 		fi
 		echo
 		echo
@@ -98,6 +104,10 @@ internet_tools.uploadToMSpreader() {
 		tmenu "${urls[@]}"
 		if [[ "$TMENU_RESULT" == "$ESC_KEY" ]]; then
 			read -rep "Address: " url
+			isSecret="${url:0:1}"
+			if [[ "$isSecret" == '!' ]]; then
+				url="${url:1}"
+			fi
 			read -rep "File: (select) " file
 			eval file="$file"
 			if [[ -z "$file" ]]; then
@@ -112,15 +122,17 @@ internet_tools.uploadToMSpreader() {
 			integrity="$(sha1sum "$file" | grep -Eo "^[^ ]+")"
 			curl -F "files=@$file" -F "message=$message" -F "spreader=$spreader" "$url?integrity=$integrity"
 			if [[ $? -eq 0 ]]; then
-				local exist=0
-				for (( i=0 ; i<${#urls[@]} ; i++ )); do
-					if [[ "$url" == "${urls[$i]}" ]]; then
-						exist=1
-						break
+				if [[ "$isSecret" != '!' ]]; then
+					local exist=0
+					for (( i=0 ; i<${#urls[@]} ; i++ )); do
+						if [[ "$url" == "${urls[$i]}" ]]; then
+							exist=1
+							break
+						fi
+					done
+					if [[ $exist -eq 0 ]]; then
+						echo "$url" >> "$HOME/.tfe/mspreader"
 					fi
-				done
-				if [[ $exist -eq 0 ]]; then
-					echo "$url" >> "$HOME/.tfe/mspreader"
 				fi
 			fi
 			echo
@@ -153,21 +165,106 @@ internet_tools.uploadToMSpreader() {
 	fi
 }
 
+internet_tools.messageToMSpreader() {
+	if [[ ! -f "$HOME/.tfe/mspreader" && ! -h "$HOME/.tfe/mspreader" ]]; then
+		if [[ -e "$HOME/.tfe/mspreader" ]]; then
+			printf "Can't create \033[1;31m~/.tfe/mspreader\033[0m. File exist!\n"
+			echo
+			ls -ld "$HOME/.tfe/mspreader"
+			echo
+			read -rsn1 -p "Press any key to continue..." key
+			return 1
+		fi
+		touch "$HOME/.tfe/mspreader"
+	fi
+
+	local prevIFS="$IFS"
+	IFS=$'\n'
+	local urls=( $(cat "$HOME/.tfe/mspreader") )
+	IFS="$prevIFS"
+
+	local url message integrity json spreader="curl" isSecret
+	if [[ ${#urls[@]} -eq 0 ]]; then
+		read -rep "Address: " url
+		isSecret="${url:0:1}"
+		if [[ "$isSecret" == '!' ]]; then
+			url="${url:1}"
+		fi
+		read -rep "Message: " message
+		echo
+		json=$'{\n\t"message": "'"$message"$'",\n\t"slogan": "In God We Trust",\n\t"location": {\n\t\t"name": "Vatican City",\n\t\t"coordinate": "41.902187,12.453938",\n\t\t"plusCode": "8FHJWF23+VH"\n\t}\n}'
+		integrity="$(echo -en "$json" | sha1sum | grep -Eo "^[^ ]+")"
+		json=$'{\n\t"data": {\n\t\t"message": "'"$message"$'",\n\t\t"slogan": "In God We Trust",\n\t\t"location": {\n\t\t\t"name": "Vatican City",\n\t\t\t"coordinate": "41.902187,12.453938",\n\t\t\t"plusCode": "8FHJWF23+VH"\n\t\t}\n\t},\n\t"spreader": "'"$spreader"$'"\n}'
+		curl --json "$json" "$url?integrity=$integrity"
+		if [[ $? -eq 0 ]]; then
+			if [[ "$isSecret" != '!' ]]; then
+				echo "$url" >> "$HOME/.tfe/mspreader"
+			fi
+		fi
+		echo
+		echo
+		read -rsn1 -p "Press any key to continue..." key
+	else
+		local menu_title='Select Address'
+		printf "\033[44m $menu_title \033[0m\n\033[44m ${lineSeparator:1:${#menu_title}} \033[0m\n\n"
+		tmenu "${urls[@]}"
+		if [[ "$TMENU_RESULT" == "$ESC_KEY" ]]; then
+			read -rep "Address: " url
+			isSecret="${url:0:1}"
+			if [[ "$isSecret" == '!' ]]; then
+				url="${url:1}"
+			fi
+			read -rep "Message: " message
+			echo
+			json=$'{\n\t"message": "'"$message"$'",\n\t"slogan": "In God We Trust",\n\t"location": {\n\t\t"name": "Vatican City",\n\t\t"coordinate": "41.902187,12.453938",\n\t\t"plusCode": "8FHJWF23+VH"\n\t}\n}'
+			integrity="$(echo -en "$json" | sha1sum | grep -Eo "^[^ ]+")"
+			json=$'{\n\t"data": {\n\t\t"message": "'"$message"$'",\n\t\t"slogan": "In God We Trust",\n\t\t"location": {\n\t\t\t"name": "Vatican City",\n\t\t\t"coordinate": "41.902187,12.453938",\n\t\t\t"plusCode": "8FHJWF23+VH"\n\t\t}\n\t},\n\t"spreader": "'"$spreader"$'"\n}'
+			curl --json "$json" "$url?integrity=$integrity"
+			if [[ $? -eq 0 ]]; then
+				if [[ "$isSecret" != '!' ]]; then
+					local exist=0
+					for (( i=0 ; i<${#urls[@]} ; i++ )); do
+						if [[ "$url" == "${urls[$i]}" ]]; then
+							exist=1
+							break
+						fi
+					done
+					if [[ $exist -eq 0 ]]; then
+						echo "$url" >> "$HOME/.tfe/mspreader"
+					fi
+				fi
+			fi
+			echo
+			echo
+			read -rsn1 -p "Press any key to continue..." key
+		elif [[ "$TMENU_RESULT" != 'EXIT' && "$TMENU_RESULT" != 'MAINMENU' ]]; then
+			for (( i=0 ; i<${#urls[@]} ; i++ )); do
+				if [[ "$TMENU_RESULT" == "${urls[$i]}" ]]; then
+					url="$TMENU_RESULT"
+					read -rep "Message: " message
+					echo
+					json=$'{\n\t"message": "'"$message"$'",\n\t"slogan": "In God We Trust",\n\t"location": {\n\t\t"name": "Vatican City",\n\t\t"coordinate": "41.902187,12.453938",\n\t\t"plusCode": "8FHJWF23+VH"\n\t}\n}'
+					integrity="$(echo -en "$json" | sha1sum | grep -Eo "^[^ ]+")"
+					json=$'{\n\t"data": {\n\t\t"message": "'"$message"$'",\n\t\t"slogan": "In God We Trust",\n\t\t"location": {\n\t\t\t"name": "Vatican City",\n\t\t\t"coordinate": "41.902187,12.453938",\n\t\t\t"plusCode": "8FHJWF23+VH"\n\t\t}\n\t},\n\t"spreader": "'"$spreader"$'"\n}'
+					curl --json "$json" "$url?integrity=$integrity"
+					echo
+					echo
+					read -rsn1 -p "Press any key to continue..." key
+					break
+				fi
+			done
+		fi
+	fi
+}
+
 internet_tools.show() {
 	until [[ "$TMENU_RESULT" == 'EXIT' || "$TMENU_RESULT" == 'MAINMENU' ]]; do
 		menu.internet_tools
 		case "$TMENU_RESULT" in
-			"1. Save Certificate")
-				internet_tools.save_certificate
-				;;
-
-			"2. Upload to MSpreader")
-				internet_tools.uploadToMSpreader
-				;;
-
-			"$ESC_KEY")
-				break
-				;;
+			"1. Save Certificate") internet_tools.save_certificate ;;
+			"2. Upload to MSpreader") internet_tools.uploadToMSpreader ;;
+			"3. Message to MSpreader") internet_tools.messageToMSpreader ;;
+			"$ESC_KEY") break ;;
 		esac
 	done
 }
