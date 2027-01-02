@@ -270,6 +270,11 @@ internet_tools.messageToMSpreader() {
 		if [[ -z "$message" ]]; then
 			return 1
 		fi
+		if [[ "${message:0:1}" == '$' ]]; then
+			eval message="$message"
+		else
+			eval message='$message'
+		fi
 		read -rn1 -p "Encrypt? (y/N) " isEncrypt
 		if [[ -n "$isEncrypt" ]]; then
 			echo
@@ -307,6 +312,11 @@ internet_tools.messageToMSpreader() {
 			read -rep "Message: (cancel) " message
 			if [[ -z "$message" ]]; then
 				return 1
+			fi
+			if [[ "${message:0:1}" == '$' ]]; then
+				eval message="$message"
+			else
+				eval message='$message'
 			fi
 			read -rn1 -p "Encrypt? (y/N) " isEncrypt
 			if [[ -n "$isEncrypt" ]]; then
@@ -348,6 +358,11 @@ internet_tools.messageToMSpreader() {
 					read -rep "Message: (cancel) " message
 					if [[ -z "$message" ]]; then
 						return 1
+					fi
+					if [[ "${message:0:1}" == '$' ]]; then
+						eval message="$message"
+					else
+						eval message='$message'
 					fi
 					read -rn1 -p "Encrypt? (y/N) " isEncrypt
 					if [[ -n "$isEncrypt" ]]; then
