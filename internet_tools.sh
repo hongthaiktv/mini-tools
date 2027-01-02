@@ -320,7 +320,7 @@ internet_tools.messageToMSpreader() {
 		json=$'{\n\t"message": "'"$message"$'",\n\t"slogan": "In God We Trust",\n\t"location": {\n\t\t"name": "Vatican City",\n\t\t"coordinate": "41.902187,12.453938",\n\t\t"plusCode": "8FHJWF23+VH"\n\t}\n}'
 		integrity="$(echo -en "$json" | sha1sum | grep -Eo "^[^ ]+")"
 		json=$'{\n\t"data": {\n\t\t"message": "'"$message"$'",\n\t\t"slogan": "In God We Trust",\n\t\t"location": {\n\t\t\t"name": "Vatican City",\n\t\t\t"coordinate": "41.902187,12.453938",\n\t\t\t"plusCode": "8FHJWF23+VH"\n\t\t}\n\t},\n\t"spreader": "'"$spreader"$'"\n}'
-		curl --json "$json" "$url?integrity=$integrity"
+		printf "$json" | curl --json @- "$url?integrity=$integrity"
 		if [[ $? -eq 0 ]]; then
 			if [[ "$isSecret" != '!' ]]; then
 				echo "$url" >> "$HOME/.tfe/mspreader"
@@ -382,7 +382,7 @@ internet_tools.messageToMSpreader() {
 			json=$'{\n\t"message": "'"$message"$'",\n\t"slogan": "In God We Trust",\n\t"location": {\n\t\t"name": "Vatican City",\n\t\t"coordinate": "41.902187,12.453938",\n\t\t"plusCode": "8FHJWF23+VH"\n\t}\n}'
 			integrity="$(echo -en "$json" | sha1sum | grep -Eo "^[^ ]+")"
 			json=$'{\n\t"data": {\n\t\t"message": "'"$message"$'",\n\t\t"slogan": "In God We Trust",\n\t\t"location": {\n\t\t\t"name": "Vatican City",\n\t\t\t"coordinate": "41.902187,12.453938",\n\t\t\t"plusCode": "8FHJWF23+VH"\n\t\t}\n\t},\n\t"spreader": "'"$spreader"$'"\n}'
-			curl --json "$json" "$url?integrity=$integrity"
+			printf "$json" | curl --json @- "$url?integrity=$integrity"
 			if [[ $? -eq 0 ]]; then
 				if [[ "$isSecret" != '!' ]]; then
 					local exist=0
@@ -447,7 +447,7 @@ internet_tools.messageToMSpreader() {
 					json=$'{\n\t"message": "'"$message"$'",\n\t"slogan": "In God We Trust",\n\t"location": {\n\t\t"name": "Vatican City",\n\t\t"coordinate": "41.902187,12.453938",\n\t\t"plusCode": "8FHJWF23+VH"\n\t}\n}'
 					integrity="$(echo -en "$json" | sha1sum | grep -Eo "^[^ ]+")"
 					json=$'{\n\t"data": {\n\t\t"message": "'"$message"$'",\n\t\t"slogan": "In God We Trust",\n\t\t"location": {\n\t\t\t"name": "Vatican City",\n\t\t\t"coordinate": "41.902187,12.453938",\n\t\t\t"plusCode": "8FHJWF23+VH"\n\t\t}\n\t},\n\t"spreader": "'"$spreader"$'"\n}'
-					curl --json "$json" "$url?integrity=$integrity"
+					printf "$json" | curl --json @- "$url?integrity=$integrity"
 					echo
 					echo
 					read -rsn1 -p "Press any key to continue..." key
