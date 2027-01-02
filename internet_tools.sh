@@ -10,6 +10,17 @@ menu.internet_tools() {
 	tmenu "1. Save Certificate" "2. Upload to MSpreader" "3. Message to MSpreader"
 }
 
+randomNumber() {
+	local number
+	while :; do
+		number=$(date "+%${1}N" | sed -E s/^0+//)
+		if [[ -n $number && $number -ge 1 ]]; then
+			break
+		fi
+	done
+	echo -n $number
+}
+
 internet_tools.save_certificate() {
 	local url
 	local action
@@ -279,14 +290,33 @@ internet_tools.messageToMSpreader() {
 		if [[ -n "$isEncrypt" ]]; then
 			echo
 		fi
-		echo
 		if [[ "$isEncrypt" == 'y' || "$isEncrypt" == 'Y' ]]; then
+			local randNum isDummy
+			read -rn1 -p "Insert dummy? (Y/n/1-5) " isDummy
+			if [[ -n "$isDummy" ]]; then
+				echo
+			fi
+			echo
+			if [[ -z "$isDummy" || "$isDummy" == 'y' || "$isDummy" == 'Y' ]]; then
+				randNum=$(randomNumber 3)
+				message="$(openssl rand -hex $randNum) $message"
+			elif [[ "$isDummy" =~ [1-9] ]]; then
+				if [[ $isDummy -gt 5 ]]; then
+					printf '\033[1;31mDummy size too large.\033[0m\n'
+					echo
+					read -rsn1 -p "Press any key to continue..." key
+					return 1
+				fi
+				randNum=$(randomNumber $isDummy)
+				message="$(openssl rand -hex $randNum) $message"
+			fi
 			internet_tools.encryptMessage "$message"
 			message="$encryptedMessage"
 			if [[ -z "$message" ]]; then
 				return 1
 			fi
 		fi
+		echo
 		json=$'{\n\t"message": "'"$message"$'",\n\t"slogan": "In God We Trust",\n\t"location": {\n\t\t"name": "Vatican City",\n\t\t"coordinate": "41.902187,12.453938",\n\t\t"plusCode": "8FHJWF23+VH"\n\t}\n}'
 		integrity="$(echo -en "$json" | sha1sum | grep -Eo "^[^ ]+")"
 		json=$'{\n\t"data": {\n\t\t"message": "'"$message"$'",\n\t\t"slogan": "In God We Trust",\n\t\t"location": {\n\t\t\t"name": "Vatican City",\n\t\t\t"coordinate": "41.902187,12.453938",\n\t\t\t"plusCode": "8FHJWF23+VH"\n\t\t}\n\t},\n\t"spreader": "'"$spreader"$'"\n}'
@@ -322,14 +352,33 @@ internet_tools.messageToMSpreader() {
 			if [[ -n "$isEncrypt" ]]; then
 				echo
 			fi
-			echo
 			if [[ "$isEncrypt" == 'y' || "$isEncrypt" == 'Y' ]]; then
+				local randNum isDummy
+				read -rn1 -p "Insert dummy? (Y/n/1-5) " isDummy
+				if [[ -n "$isDummy" ]]; then
+					echo
+				fi
+				echo
+				if [[ -z "$isDummy" || "$isDummy" == 'y' || "$isDummy" == 'Y' ]]; then
+					randNum=$(randomNumber 3)
+					message="$(openssl rand -hex $randNum) $message"
+				elif [[ "$isDummy" =~ [1-9] ]]; then
+					if [[ $isDummy -gt 5 ]]; then
+						printf '\033[1;31mDummy size too large.\033[0m\n'
+						echo
+						read -rsn1 -p "Press any key to continue..." key
+						return 1
+					fi
+					randNum=$(randomNumber $isDummy)
+					message="$(openssl rand -hex $randNum) $message"
+				fi
 				internet_tools.encryptMessage "$message"
 				message="$encryptedMessage"
 				if [[ -z "$message" ]]; then
 					return 1
 				fi
 			fi
+			echo
 			json=$'{\n\t"message": "'"$message"$'",\n\t"slogan": "In God We Trust",\n\t"location": {\n\t\t"name": "Vatican City",\n\t\t"coordinate": "41.902187,12.453938",\n\t\t"plusCode": "8FHJWF23+VH"\n\t}\n}'
 			integrity="$(echo -en "$json" | sha1sum | grep -Eo "^[^ ]+")"
 			json=$'{\n\t"data": {\n\t\t"message": "'"$message"$'",\n\t\t"slogan": "In God We Trust",\n\t\t"location": {\n\t\t\t"name": "Vatican City",\n\t\t\t"coordinate": "41.902187,12.453938",\n\t\t\t"plusCode": "8FHJWF23+VH"\n\t\t}\n\t},\n\t"spreader": "'"$spreader"$'"\n}'
@@ -368,14 +417,33 @@ internet_tools.messageToMSpreader() {
 					if [[ -n "$isEncrypt" ]]; then
 						echo
 					fi
-					echo
 					if [[ "$isEncrypt" == 'y' || "$isEncrypt" == 'Y' ]]; then
+						local randNum isDummy
+						read -rn1 -p "Insert dummy? (Y/n/1-5) " isDummy
+						if [[ -n "$isDummy" ]]; then
+							echo
+						fi
+						echo
+						if [[ -z "$isDummy" || "$isDummy" == 'y' || "$isDummy" == 'Y' ]]; then
+							randNum=$(randomNumber 3)
+							message="$(openssl rand -hex $randNum) $message"
+						elif [[ "$isDummy" =~ [1-9] ]]; then
+							if [[ $isDummy -gt 5 ]]; then
+								printf '\033[1;31mDummy size too large.\033[0m\n'
+								echo
+								read -rsn1 -p "Press any key to continue..." key
+								return 1
+							fi
+							randNum=$(randomNumber $isDummy)
+							message="$(openssl rand -hex $randNum) $message"
+						fi
 						internet_tools.encryptMessage "$message"
 						message="$encryptedMessage"
 						if [[ -z "$message" ]]; then
 							return 1
 						fi
 					fi
+					echo
 					json=$'{\n\t"message": "'"$message"$'",\n\t"slogan": "In God We Trust",\n\t"location": {\n\t\t"name": "Vatican City",\n\t\t"coordinate": "41.902187,12.453938",\n\t\t"plusCode": "8FHJWF23+VH"\n\t}\n}'
 					integrity="$(echo -en "$json" | sha1sum | grep -Eo "^[^ ]+")"
 					json=$'{\n\t"data": {\n\t\t"message": "'"$message"$'",\n\t\t"slogan": "In God We Trust",\n\t\t"location": {\n\t\t\t"name": "Vatican City",\n\t\t\t"coordinate": "41.902187,12.453938",\n\t\t\t"plusCode": "8FHJWF23+VH"\n\t\t}\n\t},\n\t"spreader": "'"$spreader"$'"\n}'
